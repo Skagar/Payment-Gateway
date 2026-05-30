@@ -22,13 +22,18 @@ public class PaymentService {
     private String keysecret;
     @Autowired
     private PaymentRepo paymentRepo;
+    @Autowired
+    private EmailService emailService;
     public String createorder(PaymentOrder orderdetails) throws RazorpayException {
         RazorpayClient client=new RazorpayClient(keyid,keysecret);
+
         JSONObject orderrequest=new JSONObject();
      orderrequest.put("amount",(int)(orderdetails.getAmount()*100));
      orderrequest.put("currency","INR");
      orderrequest.put("receipt","txn_"+ UUID.randomUUID());
-     Order razorpayorder=client.orders.create(orderrequest);
+
+     Order razorpayorder=client.orders.create(orderrequest); //Dependency - Client needs Order and order needs JSON object
+
         System.out.println(razorpayorder.toString());
         orderdetails.setOrderid(razorpayorder.get("id"));
         orderdetails.setStatus("Created");
@@ -38,9 +43,11 @@ public class PaymentService {
     }
 
     public void updateOrderStatus(String paymentid, String orderid, String status) {
-        PaymentOrder order=paymentRepo.findByOrderId(orderid);
+        PaymentOrder order=paymentRepo.findByOrderid(orderid);
         order.setPaymentid(paymentid);
         order.setStatus(status);
         paymentRepo.save(order);
+        if("Success".equalsIgnoreCase(order.getStatus()))
+        emailService.sendEmail(order.getEmail(),order.getName(),order.getCourseName(),order.getAmount());
     }
 }

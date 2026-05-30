@@ -6,5 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface PaymentRepo extends JpaRepository<PaymentOrder,Long> {
-    PaymentOrder findByOrderId(String orderid);
+    PaymentOrder findByOrderid(String orderid);
 }
